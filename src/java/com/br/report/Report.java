@@ -290,6 +290,7 @@ public class Report extends HttpServlet {
                     Map parameters2 = new HashMap();
                     parameters2.put("company_cono", CONORTN);
                     parameters2.put("ord_id", ORD_IDRTN);
+                    parameters2.put("storage_company", request.getParameter("storage_company"));
 
                     System.out.println("----------------");
 
@@ -364,6 +365,7 @@ public class Report extends HttpServlet {
                     Map parameters2 = new HashMap();
                     parameters2.put("company_cono", CONODPS);
                     parameters2.put("ord_id", ORD_IDDPS);
+                    parameters2.put("storage_company", request.getParameter("storage_company"));
                     parameters2.put("bus_license", BUS_LICENSEDPS);
                     parameters2.put("bus_driver", BUS_DRIVERDPS);
                     parameters2.put("seal_no", SEAL_NODPS);

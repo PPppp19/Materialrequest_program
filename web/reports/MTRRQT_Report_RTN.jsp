@@ -193,6 +193,9 @@
             <div class="col-md-12">
                 <div class="row">
                     <div class="col-md-offset-5  col-md-2 centerDiv">
+                        <label>ชื่อบริษัท :</label><br>
+                        <input class="form-control" autocomplete="off" placeholder="ชื่อบริษัท" id="storage_company" name="storage_company" value="JPK Storage">
+                        <br>
                         <label>MR NO :</label><br>
                         <input  type="hidden" name="company" id="company" value="<%out.print(session.getAttribute("comp"));%>" />
                         <input  type="hidden" name="username" id="username" value="<%out.print(session.getAttribute("user"));%>" />
