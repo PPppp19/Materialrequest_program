@@ -754,7 +754,7 @@
             }
             function rejectid1() {
                 var id = document.getElementById("idtitle").innerHTML;
-                var date1 = new Date().toLocaleString();
+                var date1 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                 var cono = "<%out.print(session.getAttribute("cono"));%>";
                 var divi = "<%out.print(session.getAttribute("divi"));%>";
                 rejectid(id);
@@ -807,7 +807,7 @@
 
 
 
-                var date1 = new Date().toLocaleString();
+                var date1 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                 console.log("sssssssss               " + type);
                 console.log("sssssssss               " + ordernum);
                 $.ajax({
@@ -868,7 +868,7 @@
 
 
             function rejectid(ordernum) {
-                var date1 = new Date().toLocaleString();
+                var date1 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                 $.ajax({
                     url: './Action',
                     type: 'GET',

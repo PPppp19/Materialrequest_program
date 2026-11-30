@@ -1837,7 +1837,7 @@
                         $("#image_id").remove();
                         var img = $('<img id="image_id">');
                         img.appendTo('#image_div');
-                        var date1 = new Date().toLocaleString();
+                        var date1 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                         document.getElementById("rqdate").innerHTML = date1;
                         imgclose.style.visibility = "visible";
                         frame.style.border = "1px solid black";
@@ -1848,7 +1848,7 @@
                         $("#image_id2").remove();
                         var img = $('<img id="image_id2">');
                         img.appendTo('#image_div2');
-                        var date2 = new Date().toLocaleString();
+                        var date2 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                         document.getElementById("rqdate2").innerHTML = date2;
                         imgclose2.style.visibility = "visible";
                         frame2.style.border = "1px solid black";
@@ -1859,7 +1859,7 @@
                         $("#image_id3").remove();
                         var img = $('<img id="image_id3">');
                         img.appendTo('#image_div3');
-                        var date3 = new Date().toLocaleString();
+                        var date3 = (function (d) { function p(n) { return (n < 10 ? "0" : "") + n; } return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()); })(new Date());
                         document.getElementById("rqdate3").innerHTML = date3;
                         imgclose3.style.visibility = "visible";
                         frame3.style.border = "1px solid black";

@@ -33,6 +33,46 @@ import org.codehaus.jettison.json.JSONException;
  */
 public class Action extends HttpServlet {
 
+    // วันที่ที่บันทึกลง DB ต้องเป็น dd/MM/yyyy (ค.ศ.) เสมอ ไม่ขึ้นกับภาษา/locale ของเครื่องผู้ใช้
+    static String nowDMY() {
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", java.util.Locale.US);
+        f.setTimeZone(TimeZone.getTimeZone("Asia/Bangkok"));
+        return f.format(new Date());
+    }
+
+    // แปลงวันที่ที่ผู้ใช้พิมพ์ (27-11-2026, 27.11.2026, 2026-11-27, 27/11/2569) เป็น dd/MM/yyyy ; อ่านไม่ออกคืนค่าเดิม
+    static String normDMY(String s) {
+        if (s == null) {
+            return null;
+        }
+        String t = s.trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})$").matcher(t);
+        int d, mo, y;
+        if (m.matches()) {
+            y = Integer.parseInt(m.group(1));
+            mo = Integer.parseInt(m.group(2));
+            d = Integer.parseInt(m.group(3));
+        } else {
+            m = java.util.regex.Pattern.compile("^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{2}|\\d{4})$").matcher(t);
+            if (!m.matches()) {
+                return s;
+            }
+            d = Integer.parseInt(m.group(1));
+            mo = Integer.parseInt(m.group(2));
+            y = Integer.parseInt(m.group(3));
+        }
+        if (y < 100) {
+            y += 2000;
+        }
+        if (y > 2400) {
+            y -= 543; // ปี พ.ศ. -> ค.ศ.
+        }
+        if (d < 1 || d > 31 || mo < 1 || mo > 12) {
+            return s;
+        }
+        return String.format("%02d/%02d/%04d", d, mo, y);
+    }
+
     /**
      * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
      * methods.
@@ -104,7 +144,7 @@ public class Action extends HttpServlet {
 
             case "updateusername":
             try {
-                Update.updateusername(request.getParameter("username"), request.getParameter("id"), request.getParameter("datetime"));
+                Update.updateusername(request.getParameter("username"), request.getParameter("id"), nowDMY());
             } catch (JSONException ex) {
                 Logger.getLogger(Action.class.getName()).log(Level.SEVERE, null, ex);
             }
@@ -382,7 +422,7 @@ public class Action extends HttpServlet {
                 String a = Integer.toString(inum1);
                 System.out.print(a);
 
-                Insert.Additemdata(a, request.getParameter("id"), request.getParameter("code"), request.getParameter("desc"), request.getParameter("unit"), request.getParameter("reqt"), request.getParameter("issu"), request.getParameter("onhandsts"), request.getParameter("cono"), request.getParameter("divi"), request.getParameter("QTY_ETC"),request.getParameter("QTY_ETCTH"),request.getParameter("QTY_NO") ,request.getParameter("QTY_THTXT") ,request.getParameter("QTY_KGS") );
+                Insert.Additemdata(a, request.getParameter("id"), request.getParameter("code"), request.getParameter("desc"), request.getParameter("unit"), request.getParameter("reqt"), request.getParameter("issu"), request.getParameter("onhandsts"), request.getParameter("cono"), request.getParameter("divi"), request.getParameter("QTY_ETC"),normDMY(request.getParameter("QTY_ETCTH")),request.getParameter("QTY_NO") ,request.getParameter("QTY_THTXT") ,request.getParameter("QTY_KGS") );
 
             } catch (JSONException ex) {
                 Logger.getLogger(Action.class.getName()).log(Level.SEVERE, null, ex);
@@ -545,7 +585,7 @@ public class Action extends HttpServlet {
 
             case "insertsignature":
             try {
-                Update.insertsignature(request.getParameter("cono"), request.getParameter("divi"), request.getParameter("orderid"), request.getParameter("rolename"), request.getParameter("name"), request.getParameter("datetime"), request.getParameter("roledate"));
+                Update.insertsignature(request.getParameter("cono"), request.getParameter("divi"), request.getParameter("orderid"), request.getParameter("rolename"), request.getParameter("name"), nowDMY(), request.getParameter("roledate"));
             } catch (JSONException ex) {
                 Logger.getLogger(Action.class.getName()).log(Level.SEVERE, null, ex);
             }
@@ -565,7 +605,7 @@ public class Action extends HttpServlet {
                 Update.updateitemdata(request.getParameter("id"), request.getParameter("itid"),
                         request.getParameter("code"), request.getParameter("desc"),
                         request.getParameter("unit"), request.getParameter("reqt"),
-                        request.getParameter("issu"), request.getParameter("onhand") ,request.getParameter("QTY_ETC") ,request.getParameter("QTY_ETCTH") ,request.getParameter("QTY_NO") ,request.getParameter("QTY_THTXT") ,request.getParameter("QTY_KGS")
+                        request.getParameter("issu"), request.getParameter("onhand") ,request.getParameter("QTY_ETC") ,normDMY(request.getParameter("QTY_ETCTH")) ,request.getParameter("QTY_NO") ,request.getParameter("QTY_THTXT") ,request.getParameter("QTY_KGS")
                 );
             } catch (JSONException ex) {
                 Logger.getLogger(Action.class.getName()).log(Level.SEVERE, null, ex);
