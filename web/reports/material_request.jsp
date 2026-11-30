@@ -1110,6 +1110,14 @@
             <br>
             <br>
             <br>
+            <!-- ใบเบิก/ใบฝาก (RTN/DPS) : ผู้ขอเลือกผู้อนุมัติขั้น S4 (ORD_MG1) ตอนส่งใบ -->
+            <div id="mg1choice" style="display: none; margin-bottom: 10px;">
+                <label for="vMG1">ผู้อนุมัติขั้น S4 (Manager 1) :</label>
+                <select class="form-control" id="vMG1" style="width: 20%; display: inline-block;">
+                    <option value="ANUCHI_PIS" selected="selected">ANUCHI_PIS</option>
+                    <option value="NUTPRA_NAW">NUTPRA_NAW</option>
+                </select>
+            </div>
             <button type="submit" class="btn btn-primary mb-2" style=" background-color: #0080ff; width: 20%; height: 10%; outline: 1px solid #ffffff;" onclick="return sendmail();"   id="SendAppMail" name="SendAppMail"   value="SendAppMail"  >Submit</button>
 
             <!--<button type="submit" class="btn btn-primary mb-2" style=" background-color: #0080ff; width: 20%; height: 10%; outline: 1px solid #ffffff;" onclick="return sendmail();"   id="SendAppMail" name="SendAppMail"   value="SendAppMail"  >Submit</button>-->
@@ -1359,20 +1367,30 @@
     });
     // ===== ใบเบิก/ใบฝาก (RTN/DPS) helpers =====
 
-    // ผู้อนุมัติใบเบิก/ใบฝาก กำหนดตายตัว (ไม่ต้องค้นจาก SR_GROUPMASTER)
-    //   MKT -> ORD_MG1 (ขั้น S2) = ANUCHI_PIS
-    //   CST -> ORD_MG2 (ขั้น S4) = NIT_TAW
+    // ผู้อนุมัติใบเบิก/ใบฝาก (ไม่ต้องค้นจาก SR_GROUPMASTER)
+    //   MKT -> ORD_MG1 (อนุมัติขั้น S4) = ผู้ขอเลือกตอน S1 จาก RTNDPS_MG1_CHOICES (ค่าเริ่มต้น ANUCHI_PIS)
+    //   CST -> ORD_MG2 (อนุมัติขั้น S5) = NIT_TAW
     var RTNDPS_APPROVER = {
         MKT: 'ANUCHI_PIS',
         CST: 'NIT_TAW'
     };
+    var RTNDPS_MG1_CHOICES = ['ANUCHI_PIS', 'NUTPRA_NAW'];
 
-    // บันทึกผู้อนุมัติ ORD_MG1 (S2) / ORD_MG2 (S4)
-    function assignMGGroup(GMGROUP, mgStatus, purpose, vNo) {
+    // บันทึกผู้อนุมัติ ORD_MG1 (S2) / ORD_MG2 (S4) ; approver ส่งมาเพื่อใช้แทนค่าตายตัวของกลุ่ม
+    function assignMGGroup(GMGROUP, mgStatus, purpose, vNo, approver) {
         var GMCONO = "<%out.print(session.getAttribute("cono"));%>".trim();
         var GMDIVI = "<%out.print(session.getAttribute("divi"));%>".trim();
-        return insertsubmitRTNDPS(GMCONO, GMDIVI, purpose, RTNDPS_APPROVER[GMGROUP], vNo, mgStatus);
+        return insertsubmitRTNDPS(GMCONO, GMDIVI, purpose, approver || RTNDPS_APPROVER[GMGROUP], vNo, mgStatus);
     }
+
+    // แสดงช่องเลือกผู้อนุมัติ S4 เฉพาะใบเบิก/ใบฝากตอนผู้ขอส่งใบ (ไม่ใช่ขั้น S2-S5)
+    $(function () {
+        var pgm = "<%out.print(session.getAttribute("pgmty"));%>".trim();
+        var st = new URLSearchParams(window.location.search).get('status');
+        if ((pgm === "RTN" || pgm === "DPS") && ["S2", "S3", "S4", "S5"].indexOf(st) === -1) {
+            document.getElementById("mg1choice").style.display = "block";
+        }
+    });
 
     // submit ฟอร์ม Mail ไปที่ ./sendmail (form.submit() ไม่ส่งค่าของปุ่ม จึงต้องเพิ่ม hidden input เอง)
     function submitMailForm() {
@@ -1431,12 +1449,17 @@
                 var vhead = 'WALAIL_KLE';
                 var vNo = document.getElementById("ordernum").innerHTML;
                 var purpose = document.getElementById("mypparea").value;
+                var mg1 = document.getElementById("vMG1").value;
+                if (RTNDPS_MG1_CHOICES.indexOf(mg1) === -1) {
+                    alert("กรุณาเลือกผู้อนุมัติขั้น S4");
+                    return false;
+                }
 
-                // ต้องรอให้บันทึก DPM_HEAD และ ORD_MG1 (กลุ่ม MKT) ลง DB ให้เสร็จก่อน แล้วค่อย submit ฟอร์มส่งเมล
+                // ต้องรอให้บันทึก DPM_HEAD และ ORD_MG1 (ผู้ที่เลือก) ลง DB ให้เสร็จก่อน แล้วค่อย submit ฟอร์มส่งเมล
                 document.getElementById("SendAppMail").disabled = true; // กันกดซ้ำ
                 $.when(
                         insertsubmit(purpose, vhead, vNo),
-                        assignMGGroup("MKT", "S2", purpose, vNo)
+                        assignMGGroup("MKT", "S2", purpose, vNo, mg1)
                         ).done(function () {
                     submitMailForm();
                 }).fail(onRTNDPSFail);
