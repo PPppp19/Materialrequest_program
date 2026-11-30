@@ -1436,6 +1436,114 @@ public class Select {
 
     }
 
+    // คอลัมน์ที่หน้า history กรองแบบ "มีคำนี้อยู่" (LIKE) / เรียงลำดับได้
+    private static final String[] HISTORY_TEXT_FILTERS = {"ORD_ID", "COS_CENT", "DEP_NAME", "MAT_TYPE", "FRM_WAHO", "TO_WAHO", "ORD_REGB", "ORD_DPMH", "ORD_ISSB"};
+    private static final String[] HISTORY_COLUMNS = {"ORD_ID", "MVX_ORDE", "CRE_DATE", "ORD_REMAR", "ORD_STAT", "COS_CENT", "DEP_NAME", "MAT_TYPE", "FRM_WAHO", "TO_WAHO", "ORD_REGB", "ORD_DPMH", "ORD_ISSB"};
+
+    // วันที่ dd/MM/yyyy -> รูปแบบที่อาจถูกเก็บใน DB (เก็บปนกัน: dd-MM-yyyy, dd/MM/yyyy, yyyy-MM-dd)
+    private static String[] historyDateVariants(String dmy) {
+        if (dmy == null || !dmy.matches("\\d{2}/\\d{2}/\\d{4}") || dmy.equals("01/01/1970")) {
+            return null;
+        }
+        String d = dmy.substring(0, 2), m = dmy.substring(3, 5), y = dmy.substring(6);
+        return new String[]{d + "-" + m + "-" + y, d + "/" + m + "/" + y, y + "-" + m + "-" + d};
+    }
+
+    /**
+     * หน้า history แบบแบ่งหน้า: กรอง/เรียง/ตัดหน้าที่ DB แล้วส่งกลับเฉพาะหน้าที่ขอ
+     * คืน {"data":[...], "itemsCount":n} ตามรูปแบบ jsGrid pageLoading
+     */
+    public static JSONObject getHistoryPage(String cono, String pgmtype, Map<String, String> filters,
+            int pageIndex, int pageSize, String sortField, String sortOrder) throws Exception {
+
+        StringBuilder where = new StringBuilder(" WHERE COM_ID = ?");
+        java.util.List<String> params = new java.util.ArrayList<>();
+        params.add(cono == null ? "" : cono.trim());
+
+        if ("RTN".equalsIgnoreCase(pgmtype)) {
+            where.append(" AND PGM_TYPE = 'RTN'");
+        } else if ("DPS".equalsIgnoreCase(pgmtype)) {
+            where.append(" AND PGM_TYPE = 'DPS'");
+        } else {
+            where.append(" AND (PGM_TYPE = 'MTR' OR PGM_TYPE IS NULL)");
+        }
+
+        for (String col : HISTORY_TEXT_FILTERS) {
+            String v = filters.get(col);
+            if (v != null && !v.trim().isEmpty()) {
+                where.append(" AND ").append(col).append(" LIKE ?");
+                params.add("%" + v.trim() + "%");
+            }
+        }
+        String stat = filters.get("ORD_STAT");
+        if (stat != null && !stat.trim().isEmpty()) {
+            where.append(" AND TRIM(ORD_STAT) = ?");
+            params.add(stat.trim());
+        }
+        for (String col : new String[]{"CRE_DATE", "ORD_REMAR"}) {
+            String[] dv = historyDateVariants(filters.get(col));
+            if (dv != null) {
+                where.append(" AND TRIM(").append(col).append(") IN (?, ?, ?)");
+                params.addAll(java.util.Arrays.asList(dv));
+            }
+        }
+
+        String orderCol = "ORD_ID";
+        if (sortField != null && java.util.Arrays.asList(HISTORY_COLUMNS).contains(sortField)) {
+            orderCol = sortField;
+        }
+        String orderDir = "asc".equalsIgnoreCase(sortOrder) ? "ASC" : "DESC";
+        if (pageSize < 1 || pageSize > 500) {
+            pageSize = 20;
+        }
+        if (pageIndex < 1) {
+            pageIndex = 1;
+        }
+
+        JSONArray rows = new JSONArray();
+        int total = 0;
+        Connection conn = ConnectDB2.ConnectionDB();
+        try {
+            java.sql.PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM " + GBVAR.DBPRD + ".FAR_MTRREQ04" + where);
+            for (int i = 0; i < params.size(); i++) {
+                ps.setString(i + 1, params.get(i));
+            }
+            ResultSet rc = ps.executeQuery();
+            if (rc.next()) {
+                total = rc.getInt(1);
+            }
+            rc.close();
+            ps.close();
+
+            ps = conn.prepareStatement("SELECT " + String.join(", ", HISTORY_COLUMNS) + " FROM " + GBVAR.DBPRD + ".FAR_MTRREQ04" + where
+                    + " ORDER BY " + orderCol + " " + orderDir + (orderCol.equals("ORD_ID") ? "" : ", ORD_ID DESC")
+                    + " OFFSET " + ((pageIndex - 1) * pageSize) + " ROWS FETCH FIRST " + pageSize + " ROWS ONLY");
+            for (int i = 0; i < params.size(); i++) {
+                ps.setString(i + 1, params.get(i));
+            }
+            ResultSet mRes = ps.executeQuery();
+            while (mRes.next()) {
+                Map<String, Object> mMap = new HashMap<>();
+                for (int i = 0; i < HISTORY_COLUMNS.length; i++) {
+                    String v = mRes.getString(i + 1);
+                    if (v != null) {
+                        mMap.put(HISTORY_COLUMNS[i], v.trim());
+                    }
+                }
+                rows.put(mMap);
+            }
+            mRes.close();
+            ps.close();
+        } finally {
+            conn.close();
+        }
+
+        JSONObject result = new JSONObject();
+        result.put("data", rows);
+        result.put("itemsCount", total);
+        return result;
+    }
+
     public static JSONArray getHistory(String cono, String divi , String pgmtype) throws Exception {
 
         JSONArray mJSonArr = new JSONArray();

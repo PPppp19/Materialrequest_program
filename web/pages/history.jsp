@@ -219,33 +219,14 @@
 ///////////////
 
 
-    var clients = clients;
+    // หน้า history : ให้ server กรอง/เรียง/แบ่งหน้า แล้วส่งมาเฉพาะหน้าที่ดูอยู่
+    // (เดิมโหลดทั้งตาราง ~1 แสนแถว 2 รอบแบบ async:false ทำให้หน้าค้าง)
+    var HISTORY_FILTER_KEYS = ["ORD_ID", "COS_CENT", "DEP_NAME", "MAT_TYPE", "FRM_WAHO", "TO_WAHO", "ORD_REGB", "ORD_DPMH", "ORD_ISSB", "ORD_STAT"];
     function runGrid() {
         var cono = "<%out.print(session.getAttribute("cono"));%>";
         var divi = "<%out.print(session.getAttribute("divi"));%>";
+        var pgmtype = "<%out.print(session.getAttribute("pgmty"));%>";
 
-        $.ajax({
-            type: 'GET',
-            dataType: 'json',
-            url: './Action',
-            async: false,
-            data: {
-                path: "gethistory",
-                cono: cono,
-                divi: divi,
-                 pgmtype: "<%out.print(session.getAttribute("pgmty"));%>"
-            },
-            success: function (data) {
-
-                console.log("gethistory");
-                console.log(data);
-                clients = data;
-            },
-            error: function (e) {
-                alert('Error occured');
-                console.log(e);
-            }
-        });
         $("#jsGrid").jsGrid(
                 {
                     width: "100%",
@@ -255,148 +236,73 @@
                     editing: false,
                     sorting: true,
                     paging: true,
-                    data: clients,
+                    pageLoading: true,
+                    autoload: true,
+                    pageSize: 20,
+                    pageButtonCount: 10,
+                    loadIndication: true,
+                    loadMessage: "กำลังโหลด...",
                     rowClick: function (args) {
 
-                        console.log(args.item.ORD_ID);
                         var modal = document.getElementById("frm_sublot");
                         modal.style.display = "block";
+                        $("#grid").jsGrid("option", "data", []);
                         $.ajax({
                             type: 'GET',
                             dataType: 'json',
                             url: './Action',
-                            async: false,
                             data: {
                                 path: "gethistoryitem",
                                 id: args.item.ORD_ID,
                                 cono: cono,
                                 divi: divi,
-                                 pgmtype: "<%out.print(session.getAttribute("pgmty"));%>"
+                                pgmtype: pgmtype
                             },
                             success: function (data) {
-
-                                console.log("gethistoryitem");
-                                console.log(data);
-                                $("#grid").jsGrid("option", "data", data)
-
+                                $("#grid").jsGrid("option", "data", data);
                                 clientsitem = data;
-                                // clients = data;
                             },
                             error: function (e) {
                                 alert('Error occured');
                                 console.log(e);
-                            },
-
+                            }
                         });
                     },
 
                     controller: {
 
                         loadData: function (filter) {
-                            var data = $.Deferred();
-                            if ((filter.mlitno === "")) {
-
-
-                                isFilter = false;
-                                console.log("no filter");
-                            } else {
-
-                                isFilter = true;
-                                console.log("filter");
+                            var req = {
+                                path: "gethistorypage",
+                                cono: cono,
+                                divi: divi,
+                                pgmtype: pgmtype,
+                                pageIndex: filter.pageIndex,
+                                pageSize: filter.pageSize,
+                                sortField: filter.sortField || "",
+                                sortOrder: filter.sortOrder || ""
+                            };
+                            $.each(HISTORY_FILTER_KEYS, function (i, k) {
+                                if (filter[k] !== undefined && filter[k] !== null && filter[k] !== "") {
+                                    req[k] = filter[k];
+                                }
+                            });
+                            if (filter.CRE_DATE && filter.CRE_DATE.from) {
+                                req.CRE_DATE = filter.CRE_DATE.from;
+                            }
+                            if (filter.ORD_REMAR && filter.ORD_REMAR.from) {
+                                req.ORD_REMAR = filter.ORD_REMAR.from;
                             }
 
-
-
-                            console.log("No data");
-                            /////////////////////
-
-
-                            $.ajax({
+                            return $.ajax({
                                 type: 'GET',
                                 dataType: 'json',
                                 url: './Action',
-                                async: false,
-                                data: {
-                                    path: "gethistory",
-                                    cono: cono,
-                                    divi: divi,
-                                    pgmtype: "<%out.print(session.getAttribute("pgmty"));%>"
-                                     
-                                },
-                                success: function (data) {
-
-                                    console.log("gethistory");
-                                    console.log(data);
-                                    clients = data;
-                                },
-                                error: function (e) {
-                                    alert('Error occured');
-                                    console.log(e);
-                                }
-                            }).done(function (response) {
-                                response = $.grep(response, function (item) {
-
-                                    const today = new Date(item.CRE_DATE);
-                                    const yyyy = today.getFullYear();
-                                    let mm = today.getMonth() + 1; // Months start at 0!
-                                    let dd = today.getDate();
-
-                                    if (dd < 10)
-                                        dd = '0' + dd;
-                                    if (mm < 10)
-                                        mm = '0' + mm;
-
-                                    const formattedToday = dd + '/' + mm + '/' + yyyy;
-
-
-
-//                                    return (!filter.ORD_ID || (item.ORD_ID.indexOf(filter.ORD_ID) > -1))
-//                                            && (!filter.COS_CENT || (item.COS_CENT.indexOf(filter.COS_CENT) > -1))
-//                                            && (!filter.DEP_NAME || (item.DEP_NAME.indexOf(filter.DEP_NAME) > -1))
-////                                            && (!filter.CRE_DATE || (item.CRE_DATE.indexOf(filter.CRE_DATE) > -1))
-//                                            && (filter.CRE_DATE.from === "01/01/1970" || formattedToday == filter.CRE_DATE.from)
-//                                            && (filter.ORD_REMAR.from === "01/01/1970" || formattedToday == filter.ORD_REMAR.from)
-//                                            && (!filter.MAT_TYPE || (item.MAT_TYPE.indexOf(filter.MAT_TYPE) > -1))
-//                                            && (!filter.FRM_WAHO || (item.FRM_WAHO.indexOf(filter.FRM_WAHO) > -1))
-//                                            && (!filter.TO_WAHO || (item.TO_WAHO.indexOf(filter.TO_WAHO) > -1))
-//                                            && (!filter.WAH_LOCA || (item.WAH_LOCA.indexOf(filter.WAH_LOCA) > -1))
-//                                            && (!filter.ORD_REGB || (item.ORD_REGB.indexOf(filter.ORD_REGB) > -1))
-//                                            && (!filter.ORD_DPMH || (item.ORD_DPMH.indexOf(filter.ORD_DPMH) > -1))
-//                                            && (!filter.ORD_ISSB || (item.ORD_ISSB.indexOf(filter.ORD_ISSB) > -1))
-//                                            && (!filter.ORD_STAT || (item.ORD_STAT.indexOf(filter.ORD_STAT) > -1)
-
-    return (!filter.ORD_ID || (item.ORD_ID.indexOf(filter.ORD_ID) > -1))
-                                            && (!filter.COS_CENT || (item.COS_CENT.indexOf(filter.COS_CENT) > -1))
-                                            && (!filter.DEP_NAME || (item.DEP_NAME.indexOf(filter.DEP_NAME) > -1))
-                                            && (filter.CRE_DATE.from === "01/01/1970" || formattedToday == filter.CRE_DATE.from)
-                                            && (filter.ORD_REMAR.from === "01/01/1970" || formattedToday == filter.ORD_REMAR.from)
-                                            && (!filter.MAT_TYPE || (item.MAT_TYPE.indexOf(filter.MAT_TYPE) > -1))
-                                            && (!filter.FRM_WAHO || (item.FRM_WAHO.indexOf(filter.FRM_WAHO) > -1))
-                                            && (!filter.TO_WAHO || (item.TO_WAHO.indexOf(filter.TO_WAHO) > -1))
-                                            && (!filter.WAH_LOCA || (item.WAH_LOCA.indexOf(filter.WAH_LOCA) > -1))
-                                            && (!filter.ORD_REGB || (item.ORD_REGB.indexOf(filter.ORD_REGB) > -1))
-                                            && (!filter.ORD_DPMH || (item.ORD_DPMH.indexOf(filter.ORD_DPMH) > -1))
-                                            && (!filter.ORD_ISSB || (item.ORD_ISSB.indexOf(filter.ORD_ISSB) > -1))
-                                            && (!filter.ORD_STAT || (item.ORD_STAT.indexOf(filter.ORD_STAT) > -1)
-                                                    )
-                                });
-                                data.resolve(response);
-                                console.log("response");
-                                console.log(response);
-                                console.log("response");
+                                data: req
+                            }).fail(function (e) {
+                                alert('Error occured');
+                                console.log(e);
                             });
-
-
-                            return data.promise();
-                            /////////////////////
-
-
-
-
-
-
-
-
                         }
 
                     }
@@ -495,19 +401,18 @@
         },
 
         itemTemplate: function (value) {
-            const today = new Date(value);
-            const yyyy = today.getFullYear();
-            let mm = today.getMonth() + 1; // Months start at 0!
-            let dd = today.getDate();
-
-            if (dd < 10)
-                dd = '0' + dd;
-            if (mm < 10)
-                mm = '0' + mm;
-
-            const formattedToday = dd + '/' + mm + '/' + yyyy;
-
-            return formattedToday;
+            // DB เก็บวันที่ปนกัน (yyyy-MM-dd, dd-MM-yyyy, dd/MM/yyyy) -> แสดงเป็น dd/MM/yyyy เสมอ
+            if (!value) {
+                return "-";
+            }
+            var s = String(value).trim(), m;
+            if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) {
+                return ("0" + m[3]).slice(-2) + "/" + ("0" + m[2]).slice(-2) + "/" + m[1];
+            }
+            if ((m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))) {
+                return ("0" + m[1]).slice(-2) + "/" + ("0" + m[2]).slice(-2) + "/" + m[3];
+            }
+            return s;
         },
 
         filterTemplate: function () {

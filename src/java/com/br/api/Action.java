@@ -290,6 +290,23 @@ public class Action extends HttpServlet {
                 out.flush();
                 break;
 
+            case "gethistorypage": {
+                java.util.Map<String, String> f = new java.util.HashMap<>();
+                for (String k : new String[]{"ORD_ID", "COS_CENT", "DEP_NAME", "MAT_TYPE", "FRM_WAHO", "TO_WAHO", "ORD_REGB", "ORD_DPMH", "ORD_ISSB", "ORD_STAT", "CRE_DATE", "ORD_REMAR"}) {
+                    f.put(k, request.getParameter(k));
+                }
+                int pi = 1, ps = 20;
+                try {
+                    pi = Integer.parseInt(request.getParameter("pageIndex"));
+                    ps = Integer.parseInt(request.getParameter("pageSize"));
+                } catch (Exception ignore) {
+                }
+                out.print(Select.getHistoryPage(request.getParameter("cono"), request.getParameter("pgmtype"), f,
+                        pi, ps, request.getParameter("sortField"), request.getParameter("sortOrder")));
+                out.flush();
+                break;
+            }
+
             case "gethistory":
                 System.out.println("gethistory");
                 out.print(Select.getHistory(request.getParameter("cono"), request.getParameter("divi") , request.getParameter("pgmtype")  ));
