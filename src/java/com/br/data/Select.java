@@ -86,6 +86,7 @@ public class Select {
                 String query = "SELECT COUNT(CTL_UID)  \n"
                         + "FROM BRLDTA0100.APPCTL1 a \n"
                         + "WHERE CTL_GRP = 'AP'\n"
+                        + "AND CTL_CODE = 'MAT'\n"
                         + "AND CTL_UID = '" + username + "'";
 
                 System.out.println("getComplete\n" + query);
