@@ -136,7 +136,7 @@ public class Select {
                 Statement stmt = conn.createStatement();
                 String query = "SELECT COUNT(CTL_UID)  \n"
                         + "FROM BRLDTA0100.APPCTL1 a \n"
-                        + "WHERE CTL_CODE = 'EPR'\n"
+                        + "WHERE CTL_CODE = 'MAT'\n"
                         + "AND CTL_GRP = 'ST'\n"
                         + "AND CTL_UID = '" + username + "'";
 
@@ -188,7 +188,7 @@ public class Select {
                 String query = "SELECT COUNT(CTL_UID)  \n"
                         + "FROM BRLDTA0100.APPCTL1 a \n"
                         + "WHERE CTL_CODE = 'MAT'\n"
-                        + "AND CTL_GRP = 'AD'\n"
+                        + "AND CTL_GRP = 'ADM'\n"
                         + "AND CTL_UID = '" + username + "'";
 
                 System.out.println("getCompleteFM\n" + query);
