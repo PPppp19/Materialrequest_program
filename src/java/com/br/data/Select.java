@@ -2342,7 +2342,8 @@ public class Select {
                 Statement stmt = conn.createStatement();
                 String query = "SELECT ROW_NUMBER() OVER(ORDER BY CTL_UID) AS ID, UPPER(TRIM(CTL_UID)) AS US_LOGIN ,CTL_UID,TRIM(ST_EPNM)||' '||TRIM(ST_ENAME)||' '||TRIM(ST_ELNAME)AS fullname\n"
                         + "		 FROM BRLDTA0100.APPCTL1 a, BRLDTA0100.STAFFLIST b \n"
-                        + "		 WHERE CTL_REM = 'AP'\n"
+                        + "		 WHERE CTL_GRP = 'AP'\n"
+                        + "		 AND CTL_CODE = 'MAT'\n"
                         + "		 AND b.ST_N6L3 = a.CTL_UID\n"
                         + "		 AND b.ST_STS = '20' AND CTL_UID != '-' ";
                 System.out.println("SelectDeptHead\n" + query);
