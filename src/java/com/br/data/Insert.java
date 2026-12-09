@@ -21,6 +21,23 @@ import org.codehaus.jettison.json.JSONArray;
  */
 public class Insert {
 
+    // CRE_DATE เก็บเป็น DD-MM-YYYY : แปลงจาก yyyy-MM-dd (ค่าจาก <input type="date">) หรือ dd/MM/yyyy
+    public static String toDbDate(String v) {
+        if (v == null) {
+            return null;
+        }
+        String s = v.trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})").matcher(s);
+        if (m.find()) {
+            return String.format("%02d-%02d-%s", Integer.parseInt(m.group(3)), Integer.parseInt(m.group(2)), m.group(1));
+        }
+        m = java.util.regex.Pattern.compile("^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})").matcher(s);
+        if (m.find()) {
+            return String.format("%02d-%02d-%s", Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), m.group(3));
+        }
+        return s;
+    }
+
     public static String convertApostrophe(String text) {
         text = text.replace("'", "''");
         text = text.replace("‘", "''");
@@ -97,6 +114,7 @@ public class Insert {
             if (conn != null) {
 
                 int a = Integer.parseInt(nextid);
+                vdate = toDbDate(vdate);
 
                 Statement stmt2 = conn.createStatement();
                 String query2 = "INSERT INTO "+GBVAR.DBPRD+".FAR_MTRREQ04 (ID,ORD_ID,RUID,COM_ID ,ORD_REGB,DEP_NAME,COS_CENT, ORD_PURP, CRE_DATE, MAT_TYPE, FRM_WAHO, TO_WAHO, WAH_LOCA, RQT_DATE, DPM_HEAD, ORD_DPMH, DPH_DATE, ORD_ISSB, ISB_DATE, ORD_STAT, MVX_ORDE, REG_CONO, REG_DIVI,REG_FAC , ITM_TYPE, PGM_TYPE,ORD_MG1,ORD_MG2, MG1_DATE) values (" + id + "," + a + ", " + ruid + " , '" + vcompany + "', '" + vrequester + "', '" + vdepartmentname + "', '" + vcostcenter + "', '" + orderpurpose + "' , '" + vdate + "', '" + vtype + "', '" + vfwhs + "', '" + vtwhs + "', '" + location + "', '" + rqtdate + "', '" + dpmhead + "', '" + orddpmh + "', '" + dphdate + "', '" + ordissb + "', '" + isbdate + "', '" + ordstat + "','00000000','" + vcono + "','" + vdivi + "'  , '"+fac+"' , '"+itemtype+"', '"+pgmtype+"' ,'"+ORD_MG1+"','"+ORD_MG2+"' , '-')";
@@ -143,6 +161,7 @@ public class Insert {
             if (conn != null) {
 
                 int a = Integer.parseInt(nextid);
+                vdate = toDbDate(vdate);
 
                 Statement stmt2 = conn.createStatement();
                 String query2 = "INSERT INTO "+GBVAR.DBPRD+".FAR_MTRREQ04 (ID,ORD_ID,RUID,COM_ID ,ORD_REGB,DEP_NAME,COS_CENT, ORD_PURP, CRE_DATE, MAT_TYPE, FRM_WAHO, TO_WAHO, WAH_LOCA, RQT_DATE, DPM_HEAD, ORD_DPMH, DPH_DATE, ORD_ISSB, ISB_DATE, ORD_STAT, MVX_ORDE, REG_CONO, REG_DIVI,REG_FAC , ITM_TYPE, PGM_TYPE , ORD_MG1, MG1_DATE) values (" + id + "," + a + ", " + ruid + " , '" + vcompany + "', '" + vrequester + "', '" + vdepartmentname + "', '" + vcostcenter + "', '" + orderpurpose + "' , '" + vdate + "', '" + vtype + "', '" + vfwhs + "', '" + vtwhs + "', '" + location + "', '" + rqtdate + "', '" + dpmhead + "', '" + orddpmh + "', '" + dphdate + "', '" + ordissb + "', '" + isbdate + "', '" + ordstat + "','00000000','" + vcono + "','" + vdivi + "'  , '"+fac+"' , '"+itemtype+"', '"+pgmtype+"' , '1','1' )";

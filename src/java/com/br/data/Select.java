@@ -1494,6 +1494,12 @@ public class Select {
             orderCol = sortField;
         }
         String orderDir = "asc".equalsIgnoreCase(sortOrder) ? "ASC" : "DESC";
+        String orderExpr = orderCol;
+        if (orderCol.equals("CRE_DATE")) {
+            // DB เก็บ DD-MM-YYYY (ข้อมูลเก่าอาจเป็น YYYY-MM-DD) -> เรียงด้วยรูป YYYY-MM-DD
+            orderExpr = "CASE WHEN SUBSTR(TRIM(CRE_DATE), 5, 1) = '-' THEN TRIM(CRE_DATE)"
+                    + " ELSE SUBSTR(TRIM(CRE_DATE), 7, 4) || '-' || SUBSTR(TRIM(CRE_DATE), 4, 2) || '-' || SUBSTR(TRIM(CRE_DATE), 1, 2) END";
+        }
         if (pageSize < 1 || pageSize > 500) {
             pageSize = 20;
         }
@@ -1517,7 +1523,7 @@ public class Select {
             ps.close();
 
             ps = conn.prepareStatement("SELECT " + String.join(", ", HISTORY_COLUMNS) + " FROM " + GBVAR.DBPRD + ".FAR_MTRREQ04" + where
-                    + " ORDER BY " + orderCol + " " + orderDir + (orderCol.equals("ORD_ID") ? "" : ", ORD_ID DESC")
+                    + " ORDER BY " + orderExpr + " " + orderDir + (orderCol.equals("ORD_ID") ? "" : ", ORD_ID DESC")
                     + " OFFSET " + ((pageIndex - 1) * pageSize) + " ROWS FETCH FIRST " + pageSize + " ROWS ONLY");
             for (int i = 0; i < params.size(); i++) {
                 ps.setString(i + 1, params.get(i));

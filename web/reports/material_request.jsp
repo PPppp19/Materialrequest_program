@@ -1846,7 +1846,9 @@
                                     if (v !== null) {
 //                                        document.getElementById("date").value = v;
 //                                        document.getElementById("datelb").innerHTML = v;
-                                        document.getElementById("vDate").value = v;
+                                        // DB เก็บ DD-MM-YYYY แต่ input type="date" ต้องใช้ YYYY-MM-DD
+                                        var dm = String(v).trim().match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+                                        document.getElementById("vDate").value = dm ? dm[3] + "-" + ("0" + dm[2]).slice(-2) + "-" + ("0" + dm[1]).slice(-2) : v;
                                         document.getElementById("vDate").innerHTML = v;
                                     }
 

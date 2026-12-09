@@ -466,7 +466,7 @@ public class Update {
 
                 Statement stmt = conn.createStatement();
                 String query = "UPDATE " + GBVAR.DBPRD + ".FAR_MTRREQ04\n"
-                        + "SET  DEP_NAME = '" + vdepartmentname + "',COS_CENT = '" + vcostcenter + "',CRE_DATE = '" + vdate + "',MAT_TYPE = '" + vtype + "',FRM_WAHO = '" + vfwhs + "',TO_WAHO ='" + vtwhs + "', WAH_LOCA = '" + location + "', ORD_PURP = '" + orderPurpose + "' \n"
+                        + "SET  DEP_NAME = '" + vdepartmentname + "',COS_CENT = '" + vcostcenter + "',CRE_DATE = '" + Insert.toDbDate(vdate) + "',MAT_TYPE = '" + vtype + "',FRM_WAHO = '" + vfwhs + "',TO_WAHO ='" + vtwhs + "', WAH_LOCA = '" + location + "', ORD_PURP = '" + orderPurpose + "' \n"
                         + "WHERE ORD_ID  = '" + id + "' \n"
                         + "AND ORD_STAT != '99' AND ORD_STAT != '22'";
                 System.out.println("UpdateFacility\n" + query);

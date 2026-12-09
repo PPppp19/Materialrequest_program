@@ -345,7 +345,7 @@
                             }).done(function (response) {
                                 response = $.grep(response, function (item) {
 
-                                    const today = new Date(item.CRE_DATE);
+                                    const today = parseDbDate(item.CRE_DATE);
                                     const yyyy = today.getFullYear();
                                     let mm = today.getMonth() + 1; // Months start at 0!
                                     let dd = today.getDate();
@@ -471,13 +471,19 @@
 
 
 
+    // CRE_DATE ใน DB เป็น DD-MM-YYYY (ข้อมูลเก่าอาจเป็น YYYY-MM-DD) -> Date
+    function parseDbDate(v) {
+        var s = String(v || "").trim(), m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+        return m ? new Date(+m[3], m[2] - 1, +m[1]) : new Date(s);
+    }
+
     DateField.prototype = new jsGrid.Field({
         sorter: function (date1, date2) {
-            return new Date(date1) - new Date(date2);
+            return parseDbDate(date1) - parseDbDate(date2);
         },
 
         itemTemplate: function (value) {
-            const today = new Date(value);
+            const today = parseDbDate(value);
             const yyyy = today.getFullYear();
             let mm = today.getMonth() + 1; // Months start at 0!
             let dd = today.getDate();
