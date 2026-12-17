@@ -97,6 +97,14 @@ public class sendmail extends HttpServlet {
                     String CONO = request.getParameter("cono");
                     String status = request.getParameter("status");
 //                    String orderid = request.getParameter("ordernum");
+                    // ใบเบิก/ใบฝาก ขั้น S4/S5 : ถ้ายังไม่มีวันเวลาที่เซ็นใน DB ห้ามเลื่อนสถานะ ให้กลับไปเซ็นก่อน
+                    if (("RTN".equals(pgmtype) || "DPS".equals(pgmtype)) && ("S4".equals(status) || "S5".equals(status))
+                            && !isManagerSigned(request.getParameter("ordernumpp"), status)) {
+                        response.sendRedirect("./?report=material_request&status=" + status + "&ORDID="
+                                + java.net.URLEncoder.encode(String.valueOf(request.getParameter("ordernumpp")).trim(), "UTF-8") + "&signerror=1");
+                        return;
+                    }
+
                     ResultSet rsl = Getuseremail(DPM_TO);
 //                    ResultSet rsl2 = Getuseremail(DPM_TO);
                     ArrayList<String> arruserName = new ArrayList<>();
@@ -440,6 +448,26 @@ public class sendmail extends HttpServlet {
 
         }
 
+    }
+
+    // S4 ตรวจ ORD_MG1/MG1_DATE , S5 ตรวจ ORD_MG2/MG2_DATE ; ค่าที่ยังไม่เซ็นคือ NULL, ว่าง หรือ "-"
+    static boolean isManagerSigned(String ordid, String status) throws Exception {
+        if (ordid == null) {
+            return false;
+        }
+        String mg = "S4".equals(status) ? "1" : "2";
+        try (Connection conn = ConnectDB2.ConnectionDB();
+                java.sql.PreparedStatement ps = conn.prepareStatement("SELECT ORD_MG" + mg + ", MG" + mg + "_DATE FROM "
+                        + GBVAR.DBPRD + ".FAR_MTRREQ04 WHERE ORD_ID = ?")) {
+            ps.setString(1, ordid.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && hasValue(rs.getString(1)) && hasValue(rs.getString(2));
+            }
+        }
+    }
+
+    private static boolean hasValue(String s) {
+        return s != null && !s.trim().isEmpty() && !"-".equals(s.trim());
     }
 
     public static ResultSet Getuseremail(String username) throws Exception {

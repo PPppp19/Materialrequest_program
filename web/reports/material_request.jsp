@@ -1412,6 +1412,29 @@
         }
     }
 
+    // ใบเบิก/ใบฝาก ขั้น S4/S5 : เป็น true เมื่อบันทึกลายเซ็น+วันเวลา (MG1_DATE/MG2_DATE) ลง DB สำเร็จแล้วเท่านั้น
+    var mgSigned = false;
+
+    // บันทึกลายเซ็น Manager แล้วค่อยเปิดปุ่ม Submit ; ถ้าบันทึกไม่สำเร็จต้องเซ็นใหม่
+    function saveMGSignature(rolename, orderid, name, datetime, roledate) {
+        var sm = document.getElementById("SendAppMail");
+        mgSigned = false;
+        sm.disabled = true;
+        insertSignature(rolename, orderid, name, datetime, roledate).done(function () {
+            mgSigned = true;
+            sm.disabled = false;
+        }).fail(function () {
+            alert("บันทึกลายเซ็นไม่สำเร็จ กรุณากด Log in เพื่อเซ็นใหม่อีกครั้ง");
+        });
+    }
+
+    // ./sendmail ส่งกลับมาพร้อม signerror=1 เมื่อไม่พบวันเวลาที่เซ็นใน DB
+    $(document).ready(function () {
+        if (new URLSearchParams(window.location.search).get("signerror") === "1") {
+            alert("ยังไม่มีลายเซ็นและวันเวลาอนุมัติในระบบ กรุณากด Log in เพื่อเซ็นก่อน แล้วกด Submit อีกครั้ง");
+        }
+    });
+
     function sendmail() {
 
 
@@ -1423,7 +1446,10 @@
             PGMTYPE = "MTR";
         }
 
-
+        if ((Key === "S4" || Key === "S5") && !mgSigned) {
+            alert("กรุณากด Log in เพื่อเซ็นอนุมัติก่อนกด Submit");
+            return false;
+        }
 
         if (PGMTYPE === "MTR" || PGMTYPE === null) {
             // alert("MTR");
@@ -2627,7 +2653,8 @@
         var imgclose = document.getElementById('imgclose4');
         imgclose.style.visibility = "hidden";
         document.getElementById("rqdate4").innerHTML = "-";
-        DeleteSignature("ORD_MG1", vNo, "MG2_DATE");
+        mgSigned = false;
+        DeleteSignature("ORD_MG1", vNo, "MG1_DATE");
         sm.disabled = true;
     });
     $("#imgclose5").click(function (e) {
@@ -2639,6 +2666,7 @@
         var imgclose = document.getElementById('imgclose5');
         imgclose.style.visibility = "hidden";
         document.getElementById("rqdate5").innerHTML = "-";
+        mgSigned = false;
         DeleteSignature("ORD_MG2", vNo, "MG2_DATE");
         sm.disabled = true;
     });
@@ -2667,6 +2695,14 @@
             },
             success: function (result) {
                 sm.disabled = false;
+                if (buttonid === "button4" || buttonid === "button5") {
+                    // ต้องบันทึกลายเซ็นให้สำเร็จก่อน saveMGSignature จึงจะเปิดปุ่ม Submit ให้
+                    mgSigned = false;
+                    sm.disabled = true;
+                    if (!result || result.length === 0) {
+                        alert("ไม่พบลายเซ็นของรหัสที่กรอก กรุณาตรวจสอบแล้ว Log in ใหม่");
+                    }
+                }
                 console.log("Result Clob : ");
                 $.each(result, function (i, obj) {
                     //var img = $('<img id="image_id">');
@@ -2723,7 +2759,7 @@
                         imgclose4.style.visibility = "visible";
                         frame4.style.border = "1px solid black";
                         img.attr('src', 'data:image/png;base64,' + result[i].ST_SIGN);
-                        insertSignature("ORD_MG1", vNo, username, date4, "MG1_DATE");
+                        saveMGSignature("ORD_MG1", vNo, username, date4, "MG1_DATE");
                     } else if (buttonid === "button5")
                     {
                         $("#image_id5").remove();
@@ -2734,7 +2770,7 @@
                         imgclose5.style.visibility = "visible";
                         frame5.style.border = "1px solid black";
                         img.attr('src', 'data:image/png;base64,' + result[i].ST_SIGN);
-                        insertSignature("ORD_MG2", vNo, username, date5, "MG2_DATE");
+                        saveMGSignature("ORD_MG2", vNo, username, date5, "MG2_DATE");
                     }
                 });
                 //document.getElementById("myDiv").style.border = "thick solid #0000FF";
@@ -4032,7 +4068,7 @@
             rt.style.visibility = 'visible';
             rj.style.visibility = 'visible';
 //            sm3.style.visibility = 'visible';
-            sm.style.visibility = 'visible';
+            sm.style.visibility = 'hidden'; // แสดงหลังเซ็น (เหมือน S2)
             chkStatus = "S4";
             document.getElementById("vState").value = "State4";
             getsinglesignature(KeyID);
@@ -4070,7 +4106,7 @@
             rt.style.visibility = 'visible';
             rj.style.visibility = 'visible';
 //            sm3.style.visibility = 'visible';
-            sm.style.visibility = 'visible';
+            sm.style.visibility = 'hidden'; // แสดงหลังเซ็น (เหมือน S2)
             chkStatus = "S5";
             document.getElementById("vState").value = "State5";
             getsinglesignature(KeyID);
@@ -4351,10 +4387,10 @@
 
     function insertSignature(rolename, orderid, name, datetime, roledate) {
 
-        $.ajax({
+        return $.ajax({
             url: './Action',
             type: 'GET',
-            dataType: 'json',
+            dataType: 'text', // Action ไม่ส่งข้อมูลกลับ ถ้าใช้ json จะถือว่า error ทุกครั้ง
             data: {
                 path: "insertsignature",
                 cono: "10",
