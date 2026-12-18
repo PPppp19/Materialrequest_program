@@ -34,6 +34,18 @@ import org.codehaus.jettison.json.JSONException;
 public class Action extends HttpServlet {
 
     // วันที่ที่บันทึกลง DB ต้องเป็น dd/MM/yyyy (ค.ศ.) เสมอ ไม่ขึ้นกับภาษา/locale ของเครื่องผู้ใช้
+    // สิทธิ์ใช้เมนูอนุมัติแทน : ผู้ใช้ที่ login อยู่ต้องอยู่กลุ่ม Store (MAT/ST) หรือ Admin (MAT/ADM) ใน APPCTL1
+    static boolean canForceApprove(javax.servlet.http.HttpSession ses) throws Exception {
+        if (ses == null || ses.getAttribute("user") == null || ses.getAttribute("cono") == null) {
+            return false;
+        }
+        String user = ses.getAttribute("user").toString().trim();
+        if (user.isEmpty()) {
+            return false;
+        }
+        return "PHONGS_PHO".equals(user) || "OK".equals(Select.checkuserprio(user)) || "OK".equals(Select.checkuserpriofm(user));
+    }
+
     static String nowDMY() {
         SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", java.util.Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("Asia/Bangkok"));
@@ -164,6 +176,48 @@ public class Action extends HttpServlet {
                 break;
                 
                 
+
+            // ===== เมนูอนุมัติแทน ใบเบิก/ใบฝาก (เฉพาะกลุ่ม MAT ST / ADM) =====
+            case "getpendingRTNDPS": {
+                javax.servlet.http.HttpSession ses = request.getSession(false);
+                if (!canForceApprove(ses)) {
+                    response.setStatus(403);
+                    out.print("NO_PERMISSION");
+                } else {
+                    out.print(Select.getPendingRTNDPS(String.valueOf(ses.getAttribute("cono")), String.valueOf(ses.getAttribute("divi"))));
+                }
+                out.flush();
+                break;
+            }
+
+            case "forceApproveRTNDPS": {
+                javax.servlet.http.HttpSession ses = request.getSession(false);
+                if (!canForceApprove(ses)) {
+                    response.setStatus(403);
+                    out.print("NO_PERMISSION");
+                    out.flush();
+                    break;
+                }
+                String user = String.valueOf(ses.getAttribute("user")).trim();
+                String ids = request.getParameter("orderids");
+                int ok = 0, skip = 0;
+                String now = nowDMY();
+                for (String id : (ids == null ? "" : ids).split(",")) {
+                    if (!id.trim().matches("\\d{1,20}")) {
+                        continue;
+                    }
+                    int n = Update.forceApproveRTNDPS(String.valueOf(ses.getAttribute("cono")), String.valueOf(ses.getAttribute("divi")), id.trim(), now);
+                    System.out.println("forceApproveRTNDPS by " + user + " : " + id.trim() + " -> rows " + n);
+                    if (n > 0) {
+                        ok++;
+                    } else {
+                        skip++;
+                    }
+                }
+                out.print("{\"ok\":" + ok + ",\"skip\":" + skip + "}");
+                out.flush();
+                break;
+            }
 
             case "checkuserprioAPV":
                 System.out.println("checkuserprioAPV");

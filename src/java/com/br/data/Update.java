@@ -196,6 +196,34 @@ public class Update {
         }
     }
 
+    // ใบเบิก/ใบฝาก : อนุมัติแทนผู้อนุมัติที่ไม่อยู่ ให้ไปถึง status 11 (รอสโตร์) ในครั้งเดียว
+    // เติมเฉพาะขั้นที่ยังไม่ได้เซ็น (ค่าว่าง/NULL/'-') ด้วยชื่อผู้อนุมัติที่ใบกำหนดไว้ + วันเวลาตอนนี้ ; ขั้นที่เซ็นแล้วคงค่าเดิม
+    // ทำได้เฉพาะใบที่ส่งแล้ว (01 รอหัวหน้าแผนก, 14 รอ ORD_MG1, 15 รอ ORD_MG2) ; คืนจำนวนแถวที่อัปเดต (0 = สถานะไม่ตรง)
+    public static int forceApproveRTNDPS(String cono, String divi, String orderid, String datetime) throws Exception {
+        String empty = " IS NULL OR TRIM(%s) IN ('', '-')";
+        String sql = "UPDATE " + GBVAR.DBPRD + ".FAR_MTRREQ04 SET \n"
+                + " ORD_DPMH = CASE WHEN ORD_DPMH" + String.format(empty, "ORD_DPMH") + " THEN DPM_HEAD ELSE ORD_DPMH END, \n"
+                + " DPH_DATE = CASE WHEN DPH_DATE" + String.format(empty, "DPH_DATE") + " THEN ? ELSE DPH_DATE END, \n"
+                + " ORD_MG1 = CASE WHEN ORD_MG1" + String.format(empty, "ORD_MG1") + " OR TRIM(ORD_MG1) = 'MG1' THEN 'ANUCHI_PIS' ELSE ORD_MG1 END, \n"
+                + " MG1_DATE = CASE WHEN MG1_DATE" + String.format(empty, "MG1_DATE") + " THEN ? ELSE MG1_DATE END, \n"
+                + " ORD_MG2 = CASE WHEN ORD_MG2" + String.format(empty, "ORD_MG2") + " OR TRIM(ORD_MG2) = 'MG2' THEN 'NIT_TAW' ELSE ORD_MG2 END, \n"
+                + " MG2_DATE = CASE WHEN MG2_DATE" + String.format(empty, "MG2_DATE") + " THEN ? ELSE MG2_DATE END, \n"
+                + " ORD_STAT = '11' \n"
+                + " WHERE ORD_ID = ? AND REG_CONO = ? AND REG_DIVI = ? \n"
+                + " AND TRIM(PGM_TYPE) IN ('RTN', 'DPS') AND TRIM(ORD_STAT) IN ('01', '14', '15')";
+        try (Connection conn = ConnectDB2.ConnectionDB();
+                java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, datetime);
+            ps.setString(2, datetime);
+            ps.setString(3, datetime);
+            ps.setString(4, orderid.trim());
+            ps.setString(5, cono.trim());
+            ps.setString(6, divi.trim());
+            System.out.println("forceApproveRTNDPS " + orderid + "\n" + sql);
+            return ps.executeUpdate();
+        }
+    }
+
     public static void insertsubmitRTNDPS(String cono, String divi, String orderid, String dpmh_to, String purpose, String status) throws Exception {
 
         Connection conn = ConnectDB2.ConnectionDB();

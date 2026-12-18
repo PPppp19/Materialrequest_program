@@ -175,6 +175,33 @@ public class Select {
 
     }
 
+    // ใบเบิก/ใบฝากที่ส่งแล้วแต่ยังอนุมัติไม่ครบ (01 รอหัวหน้าแผนก, 14 รอ ORD_MG1, 15 รอ ORD_MG2) สำหรับเมนูอนุมัติแทน
+    public static JSONArray getPendingRTNDPS(String cono, String divi) throws Exception {
+        JSONArray arr = new JSONArray();
+        String sql = "SELECT ORD_ID, PGM_TYPE, ORD_STAT, CRE_DATE, DEP_NAME, ORD_REGB, RQT_DATE, DPM_HEAD, ORD_DPMH, DPH_DATE, "
+                + " ORD_MG1, MG1_DATE, ORD_MG2, MG2_DATE, ORD_PURP \n"
+                + " FROM " + GBVAR.DBPRD + ".FAR_MTRREQ04 \n"
+                + " WHERE REG_CONO = ? AND REG_DIVI = ? AND TRIM(PGM_TYPE) IN ('RTN', 'DPS') AND TRIM(ORD_STAT) IN ('01', '14', '15') \n"
+                + " ORDER BY CAST(ID AS INT) DESC";
+        try (Connection conn = ConnectDB2.ConnectionDB();
+                java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, cono == null ? "" : cono.trim());
+            ps.setString(2, divi == null ? "" : divi.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                java.sql.ResultSetMetaData md = rs.getMetaData();
+                while (rs.next()) {
+                    JSONObject o = new JSONObject();
+                    for (int i = 1; i <= md.getColumnCount(); i++) {
+                        String v = rs.getString(i);
+                        o.put(md.getColumnName(i), v == null ? "" : v.trim());
+                    }
+                    arr.put(o);
+                }
+            }
+        }
+        return arr;
+    }
+
     public static String checkuserpriofm(String username) throws Exception {
 
         Connection conn = ConnectDB2.ConnectionDB();

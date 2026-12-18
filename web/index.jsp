@@ -162,6 +162,7 @@
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?report=MTRRQT_Report">Report</a></li>
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?report=Historycomplete">Specialty History for Store</a></li>
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?page=ROLLBACK">ROLLBACK</a></li>
+                                    <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="ApproveRTNDPS" href="?page=ApproveRTNDPS">อนุมัติแทน ใบเบิก/ใบฝาก</a></li>
 
                                     <!--                                    <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;" class='dropdown-item' name="rental" href="?report=material_request&status=S3&ORDID=00000000">Approval</a></li>-->
 
@@ -175,6 +176,7 @@
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?report=MTRRQT_Report_1">Report</a></li>
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?report=Historycompletefarm">Specialty History for Admin</a></li>
                                     <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="rental" href="?page=ROLLBACK">ROLLBACK</a></li>
+                                    <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;"class='dropdown-item' name="ApproveRTNDPS" href="?page=ApproveRTNDPS">อนุมัติแทน ใบเบิก/ใบฝาก</a></li>
 
                                     <!--                                    <li  role="presentation"><a style=" color: #ffffff; background-color: #070c13;" class='dropdown-item' name="rental" href="?report=material_request&status=S3&ORDID=00000000">Approval</a></li>-->
 
