@@ -371,21 +371,21 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA["Text Field"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="-1" width="30" height="20"/>
+				<reportElement x="0" y="-1" width="25" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="TH SarabunPSK" size="13" isBold="false"/>
 				</textElement>
 				<text><![CDATA[ลำดับ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="80" y="0" width="134" height="20"/>
+				<reportElement x="115" y="0" width="99" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="TH SarabunPSK" size="13" isBold="false"/>
 				</textElement>
 				<text><![CDATA[รายการ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="30" y="-1" width="50" height="20"/>
+				<reportElement x="25" y="-1" width="90" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="TH SarabunPSK" size="13" isBold="false"/>
 				</textElement>
@@ -431,7 +431,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 	<detail>
 		<band height="20" splitType="Stretch">
 			<textField>
-				<reportElement x="0" y="0" width="30" height="20"/>
+				<reportElement x="0" y="0" width="25" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -443,8 +443,8 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				</textElement>
 				<textFieldExpression><![CDATA[$F{NO}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="30" y="0" width="50" height="20"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="25" y="0" width="90" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -456,8 +456,8 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ITM_ID}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="80" y="0" width="134" height="20"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="115" y="0" width="99" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -470,7 +470,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA[$F{ITM_DESC}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="214" y="0" width="60" height="20"/>
+				<reportElement x="214" y="0" width="60" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -483,7 +483,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA[$F{QTY_ETC}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="274" y="0" width="65" height="20"/>
+				<reportElement x="274" y="0" width="65" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -496,7 +496,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA[$F{QTY_ETCTH}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="339" y="0" width="55" height="20"/>
+				<reportElement x="339" y="0" width="55" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -509,7 +509,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA[$F{QTY_REQT}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="394" y="0" width="76" height="20"/>
+				<reportElement x="394" y="0" width="76" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -522,7 +522,7 @@ $F{COM_ID}.equalsIgnoreCase("700") ? "บริษัท นอร์ธ สต�
 				<textFieldExpression><![CDATA[$F{QTY_KGS}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="470" y="0" width="85" height="20"/>
+				<reportElement x="470" y="0" width="85" height="20" stretchType="RelativeToTallestObject"/>
 				<box>
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
 					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>

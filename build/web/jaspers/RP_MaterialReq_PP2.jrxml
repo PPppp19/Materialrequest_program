@@ -255,7 +255,7 @@ AND MTTTID  = 'PPS'
 				<text><![CDATA[NO.]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="100" y="0" width="187" height="20"/>
+				<reportElement x="120" y="0" width="167" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="TH SarabunPSK" size="14" isBold="true" isUnderline="true"/>
 				</textElement>
@@ -283,7 +283,7 @@ AND MTTTID  = 'PPS'
 				<text><![CDATA[RD. ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="21" y="0" width="79" height="20"/>
+				<reportElement x="21" y="0" width="99" height="20"/>
 				<textElement textAlignment="Center">
 					<font fontName="TH SarabunPSK" size="14" isBold="true" isUnderline="true"/>
 				</textElement>
@@ -307,57 +307,57 @@ AND MTTTID  = 'PPS'
 	</columnHeader>
 	<detail>
 		<band height="16" splitType="Stretch">
-			<textField>
-				<reportElement x="21" y="0" width="79" height="16"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="21" y="0" width="99" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="13"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{CODE}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="0" y="0" width="21" height="16"/>
+				<reportElement x="0" y="0" width="21" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="13"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="100" y="0" width="187" height="16"/>
+			<textField isStretchWithOverflow="true">
+				<reportElement x="120" y="0" width="167" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{DESCRIPTION}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="287" y="0" width="33" height="16"/>
+				<reportElement x="287" y="0" width="33" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{UNIT}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="370" y="0" width="55" height="16"/>
+				<reportElement x="370" y="0" width="55" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ORDER_NO}.equalsIgnoreCase("00000000") ? "":  $F{MTTRQT}*-1]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="425" y="0" width="64" height="16"/>
+				<reportElement x="425" y="0" width="64" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{REC_DATE} == null? "........................": $F{REC_DATE}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="489" y="0" width="47" height="16"/>
+				<reportElement x="489" y="0" width="47" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{MFG}== null? "........................" : $F{MFG}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="320" y="0" width="50" height="16"/>
+				<reportElement x="320" y="0" width="50" height="16" stretchType="RelativeToTallestObject"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="TH SarabunPSK" size="14"/>
 				</textElement>
